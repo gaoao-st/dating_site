@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系客服 - 空降附近人交友</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background-color: #ff69b4;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .support-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .support-container h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        .support-info {
+            margin: 2rem 0;
+        }
+        .support-info p {
+            margin: 1rem 0;
+            color: #666;
+            line-height: 1.6;
+        }
+        .customer-service-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        .customer-service-btn:hover {
+            background-color: #ff1493;
+            transform: scale(1.05);
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.8rem 2rem;
+            background-color: #ddd;
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background-color: #ccc;
+        }
+        .logout-btn {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            background-color: white;
+            color: #ff69b4;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logout-btn:hover {
+            background-color: #f8f8f8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>空降附近人交友</h1>
+        {% if user.is_authenticated %}
+            <button class="logout-btn" onclick="location.href='{% url 'logout' %}'">退出登录</button>
+        {% endif %}
+    </div>
+
+    <div class="support-container">
+        <h2>联系客服</h2>
+        <div class="support-info">
+            <p>您好！感谢您对空降附近人交友的关注。</p>
+            <p>若要开通会员功能，请联系我们的客服人员。客服人员将为您提供详细的会员开通流程和相关服务。</p>
+            <p>点击下方按钮，联系客服：</p>
+            <button class="customer-service-btn" onclick="contactSupport()">联系客服开通会员</button>
+            <!-- 实际应用中，将链接替换为真实的客服系统地址 -->
+        </div>
+    </div>
+
+    <div style="text-align: center; margin: 2rem 0;">
+        <a href="{% url 'browse_profiles' %}" class="back-btn">返回列表</a>
+    </div>
+
+    <script>
+        function contactSupport() {
+            // 这里可以添加联系客服的逻辑
+            alert('客服功能已启动，请稍候...');
+            // 实际应用中，可以在这里打开客服聊天窗口或跳转到客服页面
+        }
+    </script>
+</body>
+</html>

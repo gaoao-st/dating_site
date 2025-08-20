@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <!-- 粉色背景 -->
+  <rect width="400" height="300" fill="#ffb6c1"/>
+  <!-- 示例美女头像 -->
+  <circle cx="200" cy="120" r="80" fill="#ffd700"/>
+  <!-- 眼睛 -->
+  <circle cx="170" cy="100" r="15" fill="white"/>
+  <circle cx="230" cy="100" r="15" fill="white"/>
+  <circle cx="170" cy="100" r="8" fill="black"/>
+  <circle cx="230" cy="100" r="8" fill="black"/>
+  <!-- 嘴巴 -->
+  <path d="M170 140 Q200 170 230 140" stroke="#ff69b4" stroke-width="5" fill="none"/>
+  <!-- 头发 -->
+  <path d="M120 120 Q80 80 120 40 Q160 20 200 20 Q240 20 280 40 Q320 80 280 120" stroke="#000" stroke-width="5" fill="#a52a2a"/>
+  <!-- 文字 -->
+  <text x="200" y="250" font-family="Arial" font-size="20" text-anchor="middle" fill="white">示例美女图片</text>
+</svg>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>空降附近人交友</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0.8rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            text-decoration: none;
+        }
+        .navbar .user-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .navbar .user-actions a {
+            color: #333;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        .navbar .user-actions a:hover {
+            background-color: #ff4d6d;
+            color: white;
+        }
+        .navbar .user-actions .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .navbar .user-actions .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #ff4d6d;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+        .poster-container {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .poster-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .poster {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .poster h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .poster p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        .enter-btn {
+            background-color: #ff4d6d;
+            color: white;
+            font-weight: bold;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            border: 2px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+        .enter-btn:hover {
+            background-color: #ff758f;
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
+        }
+        .featured-profiles {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .featured-profiles h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .profile-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
+        }
+        .profile-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .profile-info {
+            padding: 1.5rem;
+        }
+        .profile-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        .profile-info p {
+            color: #666;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .distance {
+            color: #ff4d6d;
+            font-weight: bold;
+        }
+        .btn-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .view-btn, .contact-btn {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .view-btn {
+            background-color: #ff69b4;
+            color: white;
+        }
+        .contact-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .view-btn:hover {
+            background-color: #ff1493;
+        }
+        .contact-btn:hover {            background-color: #45a049;        }
+        .hidden-content {            display: none;        }
+        .show-content {            display: block;        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="logo">空降附近人交友</a>
+        <div class="user-actions">
+            {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span>{{ user.username }}</span>
+                    <div class="avatar">{{ user.username|first }}</div>
+                </div>
+                <a href="{% url 'logout' %}">退出登录</a>
+            {% else %}
+                <a href="{% url 'login' %}">登录</a>
+                <a href="javascript:void(0)" id="register-link">注册账号</a>
+                <a href="{% url 'contact_support' %}">联系客服</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="poster-container" id="posterContainer">
+        <div class="poster" style="background-image: url('{% static 'images/poster.svg' %}')">
+            <h1>空降附近人交友</h1>
+            <p>发现身边的有缘人，开启浪漫之旅</p>
+            <button class="enter-btn" id="enterButton">立即进入</button>
+        </div>
+    </div>
+    <div class="hidden-content" id="mainContent">
+        <div class="featured-profiles">
+            <h2>推荐美女</h2>
+            {% if featured_profiles %}
+            <div class="profile-grid" id="profileGrid">
+                {% for profile in featured_profiles %}
+                <div class="profile-card" data-index="{{ forloop.counter0 }}">
+                    <img src="{{ profile.image.url }}" alt="{{ profile.name }}" class="profile-image">
+                    <div class="profile-info">
+                        <h3>{{ profile.name }}</h3>
+                        <p>{{ profile.description }}</p>
+                        <div class="distance">距离你{{ profile.distance }}公里</div>
+                        <div class="btn-container">
+                            <button class="view-btn" onclick="viewProfile({{ profile.id }})">查看详情</button>
+                            <button class="contact-btn" onclick="contactUser({{ profile.id }})">联系对方</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="pagination">
+                <button class="pagination-btn" id="prevPage" disabled>上一页</button>
+                <button class="pagination-btn" id="nextPage">下一页</button>
+            </div>
+            {% else %}
+            <p class="no-profiles">暂无推荐资料，请在管理员后台添加。</p>
+            {% endif %}
+    </div>
+
+    <script>
+        // 注册账号链接点击事件
+        document.getElementById('register-link')?.addEventListener('click', function() {
+            if (confirm('注册账号请联系客服，是否跳转至客服页面？')) {
+                window.location.href = '{% url 'contact_support' %}';
+            }
+        });
+        document.getElementById('enterButton').addEventListener('click', function() {
+            // 隐藏海报容器
+            document.getElementById('posterContainer').style.display = 'none';
+            // 显示主内容
+            document.getElementById('mainContent').classList.remove('hidden-content');
+            document.getElementById('mainContent').classList.add('show-content');
+            // 保存状态到localStorage
+            localStorage.setItem('hasEntered', 'true');
+        });
+
+        // 页面加载时检查是否已进入过或已登录
+        document.addEventListener('DOMContentLoaded', function() {
+            // 如果用户已登录，则直接显示内容
+            {% if user.is_authenticated %}
+                document.getElementById('posterContainer').style.display = 'none';
+                document.getElementById('mainContent').classList.remove('hidden-content');
+                document.getElementById('mainContent').classList.add('show-content');
+            {% else %}
+                // 未登录用户，检查是否之前已进入过
+                if (localStorage.getItem('hasEntered') === 'true') {
+                    document.getElementById('posterContainer').style.display = 'none';
+                    document.getElementById('mainContent').classList.remove('hidden-content');
+                    document.getElementById('mainContent').classList.add('show-content');
+                }
+            {% endif %}
+            const profileCards = document.querySelectorAll('.profile-card');
+            const prevBtn = document.getElementById('prevPage');
+            const nextBtn = document.getElementById('nextPage');
+            const itemsPerPage = 9; // 九宫格每页显示9个
+            let currentPage = 0;
+            const totalPages = Math.ceil(profileCards.length / itemsPerPage);
+
+            // 更新分页显示
+            function updatePagination() {
+                // 隐藏所有卡片
+                profileCards.forEach(card => {
+                    card.style.display = 'none';
+                });
+
+                // 显示当前页的卡片
+                const startIndex = currentPage * itemsPerPage;
+                const endIndex = Math.min(startIndex + itemsPerPage, profileCards.length);
+
+                for (let i = startIndex; i < endIndex; i++) {
+                    profileCards[i].style.display = 'block';
+                }
+
+                // 更新按钮状态
+                prevBtn.disabled = currentPage === 0;
+                nextBtn.disabled = currentPage === totalPages - 1;
+            }
+
+            // 初始化显示第一页
+            if (profileCards.length > 0) {
+                updatePagination();
+            }
+
+            // 上一页按钮事件
+            prevBtn.addEventListener('click', function() {
+                if (currentPage > 0) {
+                    currentPage--;
+                    updatePagination();
+                }
+            });
+
+            // 下一页按钮事件
+            nextBtn.addEventListener('click', function() {
+                if (currentPage < totalPages - 1) {
+                    currentPage++;
+                    updatePagination();
+                }
+            });
+        });
+
+        function viewProfile(profileId) {
+            {% if not user.is_authenticated %}
+                // 未登录用户，显示登录弹窗
+                alert('请先登录才能查看详情');
+                window.location.href = '{% url 'login' %}';
+            {% else %}
+                // 已登录用户，跳转到详情页
+                window.location.href = '/profile/' + profileId + '/';
+            {% endif %}
+        }
+
+        function contactUser(profileId) {
+            {% if not user.is_authenticated %}
+                // 未登录用户，提示登录
+                alert('请先登录才能联系对方');
+                window.location.href = '{% url 'login' %}';
+            {% else %}
+                // 已登录用户，提示功能状态
+                alert('该功能暂未开放，敬请期待！\n您可以联系客服了解更多信息。');
+            {% endif %}
+        }
+    </script>
+</body>
+</html>

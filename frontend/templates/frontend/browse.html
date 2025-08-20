@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浏览附近美女 - 空降附近人交友</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background-color: #ff69b4;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .profile-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        .profile-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .profile-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .profile-info {
+            padding: 1rem;
+        }
+        .profile-info h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .profile-info p {
+            margin: 0.5rem 0;
+            color: #666;
+        }
+        .btn-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .view-btn, .contact-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .view-btn {
+            background-color: #ff69b4;
+            color: white;
+        }
+        .contact-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .view-btn:hover {
+            background-color: #ff1493;
+        }
+        .contact-btn:hover {
+            background-color: #45a049;
+        }
+        .view-btn:hover {
+            background-color: #ff1493;
+        }
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-modal.active {
+            display: flex;
+        }
+        .login-form {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+        }
+        .login-form h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .login-form .form-group {
+            margin-bottom: 1rem;
+        }
+        .login-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+        .login-form input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .login-form button {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .login-form button:hover {
+            background-color: #ff1493;
+        }
+        .support-link {
+            display: block;
+            text-align: center;
+            margin-top: 1rem;
+            color: #ff69b4;
+            text-decoration: none;
+        }
+        .support-link:hover {
+            text-decoration: underline;
+        }
+        .logout-btn {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            background-color: white;
+            color: #ff69b4;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logout-btn:hover {
+            background-color: #f8f8f8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>空降附近人交友</h1>
+        {% if user.is_authenticated %}
+            <button class="logout-btn" onclick="location.href='{% url 'logout' %}'">退出登录</button>
+        {% endif %}
+    </div>
+
+    <div class="profile-container">
+        {% if profiles %} 
+            {% for profile in profiles %} 
+                <div class="profile-card">
+                    {% if profile.images.all %} 
+                        <img src="{{ profile.images.first.image.url }}" alt="{{ profile.name }}" class="profile-image">
+                    {% else %} 
+                        <img src="{% static 'images/default_profile.png' %}" alt="{{ profile.name }}" class="profile-image">
+                    {% endif %}
+                    <div class="profile-info">
+                        <h3>{{ profile.name }}</h3>
+                        <p>年龄: {{ profile.age }}</p>
+                        <p>{{ profile.signature|truncatechars:30 }}</p>
+                        <div class="btn-container">
+                            <button class="view-btn" onclick="viewProfile({{ profile.id }})">查看详情</button>
+                            <button class="contact-btn" onclick="contactUser({{ profile.id }})">联系对方</button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %} 
+        {% else %} 
+            <p>附近没有找到美女资料</p>
+        {% endif %}
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-form">
+            <h2>登录会员</h2>
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit">登录</button>
+                <a href="{% url 'contact_support' %}" class="support-link">联系客服开通会员</a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function viewProfile(profileId) {
+            {% if not user.is_authenticated %}
+                // 未登录用户，显示登录弹窗
+                document.getElementById('loginModal').classList.add('active');
+            {% else %}
+                // 已登录用户，跳转到详情页
+                window.location.href = '/profile/detail/' + profileId + '/';
+            {% endif %}
+        }
+
+        function contactUser(profileId) {
+            {% if not user.is_authenticated %}
+                // 未登录用户，显示登录弹窗
+                document.getElementById('loginModal').classList.add('active');
+            {% else %}
+                // 已登录用户，跳转到联系页面或执行联系操作
+                alert('该功能暂未开放，敬请期待！\n您可以联系客服了解更多信息。');
+                // 实际应用中，可以在这里跳转到消息发送页面或打开聊天窗口
+            {% endif %}
+        }
+
+        // 点击弹窗外部关闭弹窗
+        document.getElementById('loginModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
